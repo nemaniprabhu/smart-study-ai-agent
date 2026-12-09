@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMind AI — Intelligent Smart Study Agent (BTAM531)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">AI</div>
+        <div>
+          <h1>StudyMind AI</h1>
+          <p class="subtitle">Utility-Based &amp; Learning Agent &bull; Course BTAM531 (CIA-3)</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="peas-pill" title="Agent Cycle: Perceive -> Reason -> Act -> Learn">
+          <span class="pulse-dot"></span>
+          Agent Loop: Perceive &rarr; Reason &rarr; Act &rarr; Learn
+        </div>
+        <button id="btn-reset" class="btn btn-ghost" title="Reset syllabus to demo data">Reset Demo</button>
+      </div>
+    </header>
+
+    <!-- Agent Sensors Bar -->
+    <section class="sensors-panel card">
+      <div class="sensors-title">
+        <span class="tag">SENSORS</span>
+        <span>Environment Inputs</span>
+      </div>
+      <div class="sensors-grid">
+        <label class="control-group">
+          <span>Available Study Hours: <strong id="hours-val">4.0h</strong></span>
+          <input id="input-hours" type="range" min="1" max="10" step="0.5" value="4" />
+        </label>
+        <label class="control-group">
+          <span>Student Energy Level</span>
+          <select id="input-energy">
+            <option value="low">Low (Fatigued / Light Focus)</option>
+            <option value="medium" selected>Medium (Normal Focus)</option>
+            <option value="high">High (Deep Work Ready)</option>
+          </select>
+        </label>
+        <label class="control-group">
+          <span>Optimization Strategy</span>
+          <select id="input-mode">
+            <option value="balanced" selected>Balanced Utility</option>
+            <option value="exam_crunch">Exam Crunch (Deadline First)</option>
+            <option value="revision">Spaced Revision (Decay First)</option>
+          </select>
+        </label>
+        <label class="control-group">
+          <span>Subject Focus</span>
+          <select id="input-subject">
+            <option value="0" selected>All Subjects (Interleaved)</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- KPI Metrics Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card card">
+        <span class="kpi-label">Exam Readiness Index</span>
+        <strong class="kpi-value" id="kpi-readiness">--%</strong>
+        <span class="kpi-sub">Weighted Mastery &amp; Retention</span>
+      </div>
+      <div class="kpi-card card kpi-danger">
+        <span class="kpi-label">Critical Topics</span>
+        <strong class="kpi-value" id="kpi-critical">--</strong>
+        <span class="kpi-sub">Urgent Deadline / High Decay</span>
+      </div>
+      <div class="kpi-card card kpi-warn">
+        <span class="kpi-label">At-Risk Topics</span>
+        <strong class="kpi-value" id="kpi-risk">--</strong>
+        <span class="kpi-sub">Due for Spaced Review</span>
+      </div>
+      <div class="kpi-card card kpi-ok">
+        <span class="kpi-label">Mastered Topics</span>
+        <strong class="kpi-value" id="kpi-mastered">--</strong>
+        <span class="kpi-sub" id="kpi-dag">DAG Integrity: Valid</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar">
+      <button class="tab-btn active" data-tab="tab-planner">1. AI Schedule &amp; XAI</button>
+      <button class="tab-btn" data-tab="tab-graph">2. Knowledge Graph &amp; Decay</button>
+      <button class="tab-btn" data-tab="tab-quiz">3. Adaptive Quiz (Learn)</button>
+      <button class="tab-btn" data-tab="tab-coach">4. NLP Study Coach</button>
+      <button class="tab-btn" data-tab="tab-syllabus">5. Syllabus &amp; Logs</button>
+    </nav>
+
+    <!-- TAB 1: Planner & XAI -->
+    <main id="tab-planner" class="tab-panel active">
+      <div class="two-col">
+        <section class="card">
+          <div class="section-header">
+            <div>
+              <h2>Optimized Daily Schedule</h2>
+              <p class="muted">Generated via A* Best-First Search &amp; Cognitive Load Balancing</p>
+            </div>
+            <span class="tag tag-accent" id="schedule-hours-badge">4.0h Planned</span>
+          </div>
+          <div id="schedule-list" class="schedule-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-header">
+            <div>
+              <h2>Course Readiness Overview</h2>
+              <p class="muted">Upcoming exam deadlines &amp; average mastery</p>
+            </div>
+          </div>
+          <div id="subject-cards" class="subject-cards"></div>
+        </section>
+      </div>
+
+      <section class="card mt-16">
+        <div class="section-header">
+          <div>
+            <h2>Topic Utility Ranking &amp; Explainable AI (XAI) Matrix</h2>
+            <p class="muted">Real-time multi-factor evaluation across all syllabus topics</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Utility</th>
+                <th>Mastery</th>
+                <th>Retention</th>
+                <th>Exam</th>
+                <th>Agent Decision Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="evaluation-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: Knowledge Graph & Forgetting Curve -->
+    <main id="tab-graph" class="tab-panel">
+      <div class="two-col-wide">
+        <section class="card">
+          <div class="section-header">
+            <div>
+              <h2>Curriculum Prerequisite Knowledge Graph (DAG)</h2>
+              <p class="muted">Click any topic node to inspect its 14-day Ebbinghaus forgetting curve</p>
+            </div>
+            <div class="legend">
+              <span class="dot dot-ok"></span>Mastered
+              <span class="dot dot-mid"></span>Consolidating
+              <span class="dot dot-risk"></span>At Risk/Critical
+              <span class="dot dot-lock"></span>Locked
+            </div>
+          </div>
+          <div class="graph-container">
+            <svg id="kg-svg" viewBox="0 0 860 400" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-header">
+            <div>
+              <h2>Ebbinghaus Forgetting Curve</h2>
+              <p class="muted" id="curve-subtitle">Select a topic to project R(t) = e^(-t/S)</p>
+            </div>
+          </div>
+          <div class="curve-meta" id="curve-meta"></div>
+          <canvas id="curve-canvas" width="420" height="250"></canvas>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: Adaptive Quiz -->
+    <main id="tab-quiz" class="tab-panel">
+      <div class="two-col">
+        <section class="card">
+          <div class="section-header">
+            <div>
+              <h2>Diagnostic Quiz Sensor</h2>
+              <p class="muted">Assess recall to trigger Bayesian Mastery &amp; SM-2 Spaced Repetition updates</p>
+            </div>
+          </div>
+          <div class="quiz-controls">
+            <label class="control-group">
+              <span>Filter by Topic</span>
+              <select id="quiz-topic-filter">
+                <option value="0">All Available Questions</option>
+              </select>
+            </label>
+            <label class="control-group">
+              <span>Confidence Level</span>
+              <select id="quiz-confidence">
+                <option value="low">Low (Guessing)</option>
+                <option value="medium" selected>Medium (Somewhat Sure)</option>
+                <option value="high">High (Confident)</option>
+              </select>
+            </label>
+          </div>
+          <div id="quiz-box" class="quiz-box"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-header">
+            <div>
+              <h2>Agent Learning Feedback Loop</h2>
+              <p class="muted">Live posterior belief &amp; memory stability adaptation</p>
+            </div>
+          </div>
+          <div id="quiz-feedback" class="quiz-feedback empty-state">
+            Submit a quiz answer on the left to observe the agent's Bayesian mastery and SM-2 stability update.
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 4: NLP Study Coach -->
+    <main id="tab-coach" class="tab-panel">
+      <section class="card coach-card">
+        <div class="section-header">
+          <div>
+            <h2>Smart Study NLP Coach</h2>
+            <p class="muted">Intent Classification + TF-IDF Cosine Similarity grounded in live agent reasoning</p>
+          </div>
+        </div>
+        <div class="quick-prompts">
+          <button class="chip" data-prompt="What should I study today?">What should I study today?</button>
+          <button class="chip" data-prompt="Why did you prioritize Heuristic Search & A* Algorithm?">Why Heuristic Search?</button>
+          <button class="chip" data-prompt="Which topics are critical or at risk?">At-risk report</button>
+          <button class="chip" data-prompt="I feel tired and only have 2 hours">I'm tired (2h left)</button>
+        </div>
+        <div id="chat-history" class="chat-history">
+          <div class="chat-msg msg-agent">
+            <strong>StudyMind Coach:</strong> Hello! I am connected to your live PEAS Study Agent. Ask me why a topic was scheduled, report fatigue, or request an at-risk summary.
+          </div>
+        </div>
+        <form id="coach-form" class="chat-input-row">
+          <input id="coach-input" type="text" placeholder="Ask e.g. 'Why is A* scheduled first?' or 'I feel exhausted, 1.5 hours available'" required />
+          <button type="submit" class="btn btn-primary">Ask Coach</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- TAB 5: Syllabus & Logs -->
+    <main id="tab-syllabus" class="tab-panel">
+      <div class="two-col">
+        <section class="card">
+          <h2>Add Subject</h2>
+          <form id="form-subject" class="stack-form">
+            <input type="text" id="subj-name" placeholder="Subject Name (e.g. Computer Networks)" required />
+            <div class="form-row">
+              <input type="text" id="subj-code" placeholder="Code (e.g. CS402)" required />
+              <input type="date" id="subj-date" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Add Subject</button>
+          </form>
+
+          <hr class="divider" />
+
+          <h2>Add Topic (with Prerequisite DAG Check)</h2>
+          <form id="form-topic" class="stack-form">
+            <select id="topic-subj" required></select>
+            <input type="text" id="topic-title" placeholder="Topic Title (e.g. TCP Congestion Control)" required />
+            <div class="form-row">
+              <label class="mini-label">Difficulty (1-5)
+                <input type="number" id="topic-diff" min="1" max="5" value="3" required />
+              </label>
+              <label class="mini-label">Est. Hours
+                <input type="number" id="topic-hours" min="0.5" max="10" step="0.5" value="2.0" required />
+              </label>
+              <label class="mini-label">Initial Mastery (0-1)
+                <input type="number" id="topic-mastery" min="0.05" max="0.95" step="0.05" value="0.25" required />
+              </label>
+            </div>
+            <label class="mini-label">Prerequisite Topic (Optional)
+              <select id="topic-prereq">
+                <option value="">None</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-primary">Add Topic</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-header">
+            <div>
+              <h2>Recent Agent Learning Logs</h2>
+              <p class="muted">History of study sessions, quizzes, and mastery shifts</p>
+            </div>
+          </div>
+          <div id="logs-list" class="logs-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
